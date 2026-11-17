@@ -98,14 +98,27 @@ output$molfilt_batch_correction_UI <- renderUI({
 
 output$review_filter_disabled_UI <- renderUI({
   req(objects$omicsData)
-  #disable_logic = FALSE
-  # odd/even not == 0
-  #if(!is.null(input$batch_correction_id) && input$batch_correction_id == "ComBat" & (input$add_molfilt %% 2 == 0|input$molfilt_usebatch == FALSE)){disable_logic = TRUE}
-  #if(!is.null(input$batch_correction_id) && input$batch_correction_id == "EigenMS" & (input$add_molfilt %% 2 == 0|input$molfilt_usegroups == FALSE)){disable_logic = TRUE}
+  batch_method <- input$batch_correction_id
+  disable_logic <- !is.null(batch_method) && batch_method != "None" &&
+    !has_batch_correction_filter(objects$filters$molfilt, batch_method)
+  if (!is.null(objects$omicsData_2)) {
+    disable_logic <- disable_logic ||
+      !has_batch_correction_filter(objects$filters$molfilt_2, batch_method)
+  }
+
+  review_filters_button <- bsButton(
+    "review_filters",
+    "Review and apply filters",
+    style = "primary"
+  )
+  if (disable_logic) {
+    review_filters_button <- disabled(review_filters_button)
+  }
+
   div(
     id = "review_filters_tooltip",
     class= "tooltip-wrapper",
-    bsButton("review_filters", "Review and apply filters", style = "primary")
+    review_filters_button
   )
 })
 

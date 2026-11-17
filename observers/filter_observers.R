@@ -1379,6 +1379,9 @@ observeEvent(input$filter_dismiss, {
 observeEvent(c(
   input$top_page,
   input$batch_correction_id,
+  objects$omicsData,
+  objects$omicsData_2,
+  objects$filters,
   objects$filters$molfilt,
   objects$filters$molfilt_2
 ), {
@@ -1395,5 +1398,11 @@ observeEvent(c(
     }
   }
 
-  togglestate_add_tooltip(session,"review_filters_tooltip",!disable_logic, ttext_[["REVIEW_FILTERS_DISABLED"]])
+  toggleState("review_filters", condition = !disable_logic)
+  toggleTooltip(
+    session,
+    "review_filters_tooltip",
+    condition = disable_logic,
+    tooltip_text = ttext_[["REVIEW_FILTERS_DISABLED"]]
+  )
 }, ignoreNULL = FALSE)

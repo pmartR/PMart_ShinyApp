@@ -19,7 +19,7 @@ Select your normalization scheme and hit 'Diagnostics for normalization selectio
 
 ## SPANS
 
-SPANS is only available for proteomics data, and is a method for selecting normalization parameters that minimize the bias introduced by normalization across groups.  If you choose to use SPANS, you will be presented with options for which subset functions and normalization functions to test.  You can also specify which parameters for subset functions to test.  
+SPANS is only available for proteomics data when EigenMS batch correction is not selected, and is a method for selecting normalization parameters that minimize the bias introduced by normalization across groups.  If you choose to use SPANS, you will be presented with options for which subset functions and normalization functions to test.  You can also specify which parameters for subset functions to test.  
 
 Click the 'Run SPANS procedure' button and wait (it can often take a long time on larger datasets, > 10 minutes).  Once finished, a plot of the different normalization parameters and some options for the best set will be shown on the right.
 

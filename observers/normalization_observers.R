@@ -14,7 +14,7 @@ observeEvent(c(
 }, ignoreInit = FALSE)
 
 # toggle display of spans panel if they are in pep/pro land and have chosen to use spans
-observeEvent(c(input$top_page, input$spans_or_manual), {
+observeEvent(c(input$top_page, input$spans_or_manual, input$batch_correction_id), {
   req(input$top_page == "normalization_tab" && !is.null(objects$omicsData))
   #browser()
 
@@ -28,10 +28,12 @@ observeEvent(c(input$top_page, input$spans_or_manual), {
   if (uploaded_is_normalized) return()
 
   is_peppro <- inherits(objects$omicsData, c("pepData", "proData"))
-  using_spans <- input$spans_or_manual == "spans" & is_peppro
+  spans_allowed <- !identical(input$batch_correction_id, "EigenMS")
+  using_spans <- input$spans_or_manual == "spans" & is_peppro & spans_allowed
 
   # show appropriate buttons/panels depending on whether spans is being (or can be) used
-  toggle("spans_or_manual", anim = T, condition = is_peppro)
+  toggle("spans_or_manual", anim = T, condition = is_peppro && spans_allowed)
+  toggleState("spans_or_manual", condition = is_peppro && spans_allowed)
   toggle(selector = 'div[value="use_spans"]', condition = using_spans)
   toggle("inspect_norm_tooltip", condition = !using_spans)
   toggle("use_selected_spans", condition = using_spans)
@@ -160,6 +162,7 @@ observeEvent(objects$spans_res, {
 observeEvent(input$execute_spans, {
   req(inherits(objects$omicsData, c("pepData", "proData")))
   req(!uploaded_data_is_normalized())
+  req(!identical(input$batch_correction_id, "EigenMS"))
 
   revals$warnings_normalize$bad_spans <- NULL
 

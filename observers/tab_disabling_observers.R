@@ -22,9 +22,10 @@ observe({
     }
   }
   cond_bc <- FALSE
-  if(!is.null(attributes(objects$omicsData)$data_info$batch_info$is_bc)){
-    cond_bc <- attributes(objects$omicsData)$data_info$batch_info$is_bc
-  }
+  ## protein_quant() does not preserve this flag on the rolled-up proData
+  ## object, so also check the peptide object retained for rollup review.
+  cond_bc <- isTRUE(attributes(objects$omicsData)$data_info$batch_info$is_bc) ||
+    isTRUE(attributes(objects$omicsData_pre_rollup)$data_info$batch_info$is_bc)
   cond_norm_bc <- cond_norm | cond_bc
   
   toggleTooltip(
@@ -48,7 +49,7 @@ observe({
     selector = ".nav li a[data-value=reference_tab]"
   )
   
-  toggleTab("peptide_statistics_tab", condition = is_pepdata & cond_norm)
+  toggleTab("peptide_statistics_tab", condition = is_pepdata & cond_norm_bc)
   toggleTab("protein_rollup_tab", condition = !cond)
   toggleTab("reference_tab", condition = cond_ref)
   
@@ -68,11 +69,11 @@ observe({
   toggleTooltip(
     session, 
     tooltip_text = tooltip_text, 
-    condition = ((cond2 | cond3) & cond_norm),
+    condition = ((cond2 | cond3) & cond_norm_bc),
     selector = ".nav li a[data-value=statistics_tab]"
   )
   
-  toggleTab("statistics_tab", condition = !cond2 & !cond3 & cond_norm & omicsdata_exists)
+  toggleTab("statistics_tab", condition = !cond2 & !cond3 & cond_norm_bc & omicsdata_exists)
 })
 
 #'@details Disable all tabs until omicsData object exists
