@@ -5,6 +5,10 @@ observe({
   emeta_exists <- isTruthy(revals$e_meta) | isTruthy(objects$omicsData$e_meta)
   is_pepdata <- inherits(objects$omicsData, "pepData") | inherits(objects$omicsData_pre_rollup, 'pepData')
   omicsdata_exists <- !is.null(objects$omicsData)
+  uploaded_as_normalized <- !is.null(objects$uploaded_omicsData) &&
+    isTRUE(get_data_norm(objects$uploaded_omicsData))
+  group_designated <- !is.null(objects$omicsData) &&
+    !is.null(attr(objects$omicsData, "group_DF"))
   
   #' First disable the peptide-specific tabs if we don't have e-meta or we are
   #' not analyzing pepdata or we 
@@ -12,6 +16,7 @@ observe({
   cond = !emeta_exists | !is_pepdata
   
   cond_ref <- (is_pepdata && input$labeled_yn == "iso") || inherits(objects$omicsData, "nmrData")
+  cond_seq <- inherits(objects$omicsData, "seqData") || is.null(objects$omicsData)
   
   cond_norm <- FALSE
   if(!is.null(attributes(objects$omicsData)$data_info$norm_info$is_normalized)){
@@ -27,6 +32,8 @@ observe({
   cond_bc <- isTRUE(attributes(objects$omicsData)$data_info$batch_info$is_bc) ||
     isTRUE(attributes(objects$omicsData_pre_rollup)$data_info$batch_info$is_bc)
   cond_norm_bc <- cond_norm | cond_bc
+  rollup_ready <- !cond && group_designated &&
+    (uploaded_as_normalized || cond_norm_bc)
   
   toggleTooltip(
     session, 
@@ -37,8 +44,12 @@ observe({
   
   toggleTooltip(
     session, 
-    tooltip_text = ttext_[['TABDISABLE_NOT_PEP_NO_EMETA']], 
-    condition = cond,
+    tooltip_text = if (cond) {
+      ttext_[['TABDISABLE_NOT_PEP_NO_EMETA']]
+    } else {
+      ttext_[['TABDISABLE_PEP_NOT_NORMALIZED']]
+    },
+    condition = !rollup_ready,
     selector = ".nav li a[data-value=protein_rollup_tab]"
   )
   
@@ -49,10 +60,17 @@ observe({
     selector = ".nav li a[data-value=reference_tab]"
   )
   
-  toggleTab("peptide_statistics_tab", condition = is_pepdata & cond_norm_bc)
-  toggleTab("protein_rollup_tab", condition = !cond)
-  toggleTab("reference_tab", condition = cond_ref)
+  toggleTooltip(
+    session,
+    tooltip_text = ttext_[['TABDISABLE_SEQDATA']],
+    condition = cond_seq,
+    selector = ".nav li a[data-value=normalization_tab]"
+  )
   
+  toggleTab("peptide_statistics_tab", condition = is_pepdata && group_designated && cond_norm_bc)
+  toggleTab("protein_rollup_tab", condition = rollup_ready)
+
+  toggleTab("reference_tab", condition = cond_ref)
 
   #' Disable regular statistics if there is not e_meta, since we expect this tab
   #' to be run on rolled up protein data and we cant do that without e_meta.
